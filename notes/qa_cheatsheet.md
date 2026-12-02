@@ -6,8 +6,8 @@ Drill: pick 3 headings at random, answer each **out loud in 2 minutes**, then ch
 
 - **GIL**: only one thread runs Python bytecode at a time. It does *not* make your code
   thread-safe: `x += 1`, `if k not in d: d[k] = v` are several bytecodes → race conditions.
-  Single operations like `list.append` / `dict[k] = v` are atomic in CPython, but compound
-  check-then-act never is.
+  Do not rely on implementation-specific atomicity of individual collection operations; compound
+  check-then-act requires synchronization. Free-threaded builds and other runtimes differ.
 - Threads = good for I/O-bound work. CPU-bound → `multiprocessing` / `ProcessPoolExecutor`
   (or native extensions that release the GIL). asyncio = single thread, cooperative, I/O-bound.
 - Primitives: `Lock`, `RLock` (re-entrant), `Condition`, `Semaphore` (limit N concurrent),
@@ -68,7 +68,7 @@ Variants: `FOR UPDATE NOWAIT`, `FOR UPDATE SKIP LOCKED` (work queues).
 UPDATE accounts SET balance = :new, version = version + 1
 WHERE id = :id AND version = :read_version;   -- 0 rows → conflict → retry
 ```
-+ no locks held, scales for reads; − retries under contention, wasted work.
++ no lock held during application work before the update; the UPDATE still locks the row. − retries under contention, wasted work.
 Use when conflicts are **rare** (user profile edits, low-traffic entities).
 
 **Best of both for counters/stock** — atomic conditional update, no read first:

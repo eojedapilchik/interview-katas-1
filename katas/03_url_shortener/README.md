@@ -1,5 +1,7 @@
 # Kata 3 — URL shortener
 
+For a similar exercise from another company, try [option B](OPTION_B_GAT.md).
+
 ## Phase 1 — MVP (15 min)
 
 - `shorten(url)` returns a short code.
